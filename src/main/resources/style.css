@@ -1,0 +1,11 @@
+#ueberschrift {
+    -fx-font: bold italic 14pt "Arial";
+}
+
+#betrag {
+ <!-- rot oder grün -->
+}
+
+#meldung {
+    color: red;
+}

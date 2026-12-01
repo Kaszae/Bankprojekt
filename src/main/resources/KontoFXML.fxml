@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.*?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="615.0"
+      xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@style.css">
+   <children>
+      <Text fx:id="ueberschrift" layoutX="15.0" layoutY="42.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Ein Konto verändern"
+            textAlignment="CENTER"/>
+
+      <Text layoutX="15.0" layoutY="80.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Kontonummer: "/>
+      <Text  fx:id="nummer" layoutX="300.0" layoutY="80.0" strokeType="OUTSIDE" strokeWidth="0.0" text="00000"/>
+
+
+      <Text layoutX="15.0" layoutY="115.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Kontostand: "/>
+      <Text fx:id="stand" layoutX="300.0" layoutY="115.0" strokeType="OUTSIDE" strokeWidth="0.0" text="${mvcController.model.kontostand}"/>
+
+      <Text layoutX="15.0" layoutY="150.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Gesperrt:"/>
+      <CheckBox fx:id="gesperrt" layoutX="300.0" layoutY="152.0" mnemonicParsing="${mvcController.model.gesperrt}" />
+
+
+      <Text layoutX="15.0" layoutY="205.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Adresse:"/>
+      <TextArea fx:id="adresse" layoutX="200.0" layoutY="205.0" prefHeight="60.0" prefWidth="185.0" />
+
+
+      <Text fx:id="meldung" layoutX="14.0" layoutY="301.0" strokeType="OUTSIDE" strokeWidth="0.0"
+            text="Willkommen lieber Benutzer"/>
+
+      <TextField fx:id="betrag" layoutX="15.0" layoutY="360.0" />
+
+      <ChoiceBox fx:id="waehrung" layoutX="170.0" layoutY="360.0" maxWidth="70.0" prefWidth="150.0" />
+
+      <Button layoutX="330.0" layoutY="360.0" mnemonicParsing="false"
+              text="Einzahlen" onAction="#einzahlen"/>
+      <Button layoutX="250.0" layoutY="360.0" mnemonicParsing="false"
+              text="Abheben" onAction="#abheben"/>
+   </children>
+</Pane>

@@ -1,0 +1,16 @@
+package generisch;
+
+/**
+ * Probe für Strings: prüft, ob der String mit A beginnt.
+ */
+public class FaengtAnMitAProbe implements Probe<String> {
+	/**
+	 * default-Konstruktor
+	 */
+	public FaengtAnMitAProbe(){}
+	@Override
+	public boolean isOk(String pruefobjekt) {
+			return ((String) pruefobjekt).startsWith("A");
+	}
+
+}
