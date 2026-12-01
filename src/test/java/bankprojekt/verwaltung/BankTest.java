@@ -3,172 +3,155 @@ package bankprojekt.verwaltung;
 import bankprojekt.basisdaten.*;
 import bankprojekt.exceptions.GesperrtException;
 import bankprojekt.fabriken.Kontofabrik;
-import bankprojekt.fabriken.Mockkontofabrik;
 import bankprojekt.nuetzliches.KontonummerNotFoundException;
-import bankprojekt.verwaltung.Bank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import static org.mockito.Mockito.*;
-
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-
+/**
+ * testet die Klasse Bank, die Konten werden dabei durch Mocks ersetzt
+ */
 public class BankTest {
+    private static final long BLZ = 100_900_00;
+
     Bank bank;
-    Mockkontofabrik mkf;
-    Konto kontoAkzeptiert1;
-    Konto kontoAkzeptiert2;
-    Konto kontoGesperrt;
-    Konto kontoArm;
-    Konto sparbuch;
+    UeberweisungsfaehigesKonto sender;
+    UeberweisungsfaehigesKonto empfaenger;
 
+    /**
+     * Fabrik, die statt echter Konten Mocks von überweisungsfähigen Konten erzeugt
+     */
+    Kontofabrik mockFabrik = new Kontofabrik() {
+        @Override
+        public Konto kontoErzeugen(Kunde inhaber, long kontonummer) {
+            return mock(UeberweisungsfaehigesKonto.class);
+        }
+    };
+
+    /**
+     * legt vor jedem Test eine Bank mit zwei gemockten Konten an:
+     * Sender (Nr. 1, Anna Apfel, 5000 Euro) und Empfänger (Nr. 2, Peter Pasta)
+     * @throws KontonummerNotFoundException wenn ein angelegtes Konto nicht gefunden wird
+     */
     @BeforeEach
-    public void setUp() throws KontonummerNotFoundException, GesperrtException {
-        bank = new Bank(100_900_00);
-        mkf = new Mockkontofabrik();
-        Kunde mockKunde = new Kunde();
+    public void setUp() throws KontonummerNotFoundException {
+        bank = new Bank(BLZ);
 
-        kontoAkzeptiert1 = bank.getKonto(bank.kontoErstellen(mkf, mockKunde));
-        when(kontoAkzeptiert1.getInhaber()).
+        sender = (UeberweisungsfaehigesKonto) bank.getKonto(bank.kontoErstellen(mockFabrik, new Kunde()));
+        when(sender.getKontonummer()).thenReturn(1L);
+        when(sender.getInhaber()).
                 thenReturn(new Kunde("Anna", "Apfel", "Anderstraße 1", LocalDate.parse("2001-01-01")));
-        // when(kontoAkzeptiert1.ueberweisungAbsenden(new Geldbetrag(1000), "Apfel", 2L, 100_900_00, "Fernseher"))
-          //      .thenReturn(true);
-        when(kontoAkzeptiert1.getKontonummer()).thenReturn(1L);
-        when(kontoAkzeptiert1.getKontostand()).thenReturn(new Geldbetrag(5000.00));
+        when(sender.getKontostand()).thenReturn(new Geldbetrag(5000.00));
 
-        kontoAkzeptiert2 = bank.getKonto(bank.kontoErstellen(mkf, mockKunde));
-        when(kontoAkzeptiert2.getInhaber()).
+        empfaenger = (UeberweisungsfaehigesKonto) bank.getKonto(bank.kontoErstellen(mockFabrik, new Kunde()));
+        when(empfaenger.getKontonummer()).thenReturn(2L);
+        when(empfaenger.getInhaber()).
                 thenReturn(new Kunde("Peter", "Pasta", "Primstraße 3", LocalDate.parse("1993-03-03")));
     }
 
-
-
     /**
-     * prüft, ob die Methode geldUberweisen erfolgreich erfolgen kann
-     *
-     * verifiziert, dass die Methoden von UeberweisungsfähigesKonto geldUeberweisen() und ueberweisungEmpfangen() beide einmal ausgeführt wurden
-     * und jeweils derselbe Geldbetrag übergeben wurde
-     *
+     * prüft, ob geldUeberweisen erfolgreich ist
+     * und verifiziert, dass ueberweisungAbsenden() und ueberweisungEmpfangen() genau einmal
+     * mit demselben Geldbetrag aufgerufen wurden und nichts abgehoben wurde
      * @throws GesperrtException wenn das Konto gesperrt ist
      */
-
     @Test
-    void testGeldUeberweisenErfolgreich() throws GesperrtException
-    {
-        /*
-        kontoAkzeptiert1 = (Girokonto) kontoAkzeptiert1;
-        kontoAkzeptiert2 = (Girokonto) kontoAkzeptiert2;
+    void testGeldUeberweisenErfolgreich() throws GesperrtException {
+        Geldbetrag betrag = new Geldbetrag(1000);
+        when(sender.ueberweisungAbsenden(any(Geldbetrag.class), anyString(), anyLong(), anyLong(), anyString()))
+                .thenReturn(true);
 
-        boolean ergebnis =
-                bank.geldUeberweisen(1L, 2L, new Geldbetrag(1000), "Fernseher");
-        assertTrue(ergebnis);
+        assertTrue(bank.geldUeberweisen(1L, 2L, betrag, "Fernseher"));
 
-         */
+        ArgumentCaptor<Geldbetrag> abgesendet = ArgumentCaptor.forClass(Geldbetrag.class);
+        ArgumentCaptor<Geldbetrag> empfangen = ArgumentCaptor.forClass(Geldbetrag.class);
 
-        /*
-       __________Verifizierung__________
-       Genau eine Überweisung absenden.
-       Genau eine Überweisung empfangen.
-       Richtige Beträge werden übergeben/empfangen.
-
-     */
-            /*
-
-
-        ArgumentCaptor<Geldbetrag> geldbetragCaptor = ArgumentCaptor.forClass(Geldbetrag.class);
-
-        // Genau eine Überweisung absenden
+        // genau eine Überweisung absenden
         verify(sender, times(1)).
-                ueberweisungAbsenden(new Geldbetrag(1000), "Apfel", 2L, 100_900_00, "Fernseher");
-
-        // Richtiger Betrag wurde übergeben
-        Geldbetrag geldbetrag = geldbetragCaptor.getValue();
-        assertEquals(new Geldbetrag(1000), geldbetrag);
-
-        // Genau eine Überweisung empfangen
+                ueberweisungAbsenden(abgesendet.capture(), eq("Pasta, Peter"), eq(2L), eq(BLZ), eq("Fernseher"));
+        // genau eine Überweisung empfangen
         verify(empfaenger, times(1)).
-            ueberweisungEmpfangen(new Geldbetrag(1000), "Apfel", 1L, 100_900_00, "Fernseher");
+                ueberweisungEmpfangen(empfangen.capture(), eq("Apfel, Anna"), eq(1L), eq(BLZ), eq("Fernseher"));
 
-        verify(sender, times(0)).abheben(any(Geldbetrag.class));
+        // richtige Beträge wurden übergeben
+        assertEquals(betrag, abgesendet.getValue());
+        assertEquals(betrag, empfangen.getValue());
 
-             */
+        verify(sender, never()).abheben(any(Geldbetrag.class));
     }
 
-
-
     /**
-     * prüft, ob die Methode geldUeberweisen bei zu kleiner Kontonummer des Senders eine Exception wirft
+     * prüft, ob geldUeberweisen false zurückgibt, wenn das Senderkonto die Überweisung ablehnt
+     * (z. B. weil der Kontostand nicht ausreicht), und der Empfänger dann nichts erhält
+     * @throws GesperrtException wenn das Konto gesperrt ist
      */
     @Test
-    void testGeldUeberweisenException() throws IllegalArgumentException {
-        Konto m3 = mock();
-        when(m3.getKontonummer()).thenReturn(-1L);
+    void testGeldUeberweisenKontostandZuGering() throws GesperrtException {
+        when(sender.ueberweisungAbsenden(any(Geldbetrag.class), anyString(), anyLong(), anyLong(), anyString()))
+                .thenReturn(false);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> bank.geldUeberweisen(m3.getKontonummer(),1,new Geldbetrag(1000), "1000"));
+        assertFalse(bank.geldUeberweisen(1L, 2L, new Geldbetrag(10_000), "Fernseher"));
 
-        verifyNoInteractions(kontoAkzeptiert1);
+        verify(empfaenger, never()).
+                ueberweisungEmpfangen(any(Geldbetrag.class), anyString(), anyLong(), anyLong(), anyString());
     }
 
     /**
-     * prüft, ob die Methode getKontostand erfolgreich erfolgen kann
-     * verifiziert, dass von der Klasse Konto getKontostand genau einmal aufgerufen wurde
+     * prüft, ob geldUeberweisen die GesperrtException des Senderkontos weitergibt
+     * und der Empfänger nichts erhält
+     * @throws GesperrtException wenn das Konto gesperrt ist
+     */
+    @Test
+    void testGeldUeberweisenSenderGesperrt() throws GesperrtException {
+        when(sender.ueberweisungAbsenden(any(Geldbetrag.class), anyString(), anyLong(), anyLong(), anyString()))
+                .thenThrow(new GesperrtException(1L));
+
+        assertThrows(GesperrtException.class,
+                () -> bank.geldUeberweisen(1L, 2L, new Geldbetrag(1000), "Fernseher"));
+
+        verify(empfaenger, never()).
+                ueberweisungEmpfangen(any(Geldbetrag.class), anyString(), anyLong(), anyLong(), anyString());
+    }
+
+    /**
+     * prüft, ob geldUeberweisen bei negativer Kontonummer des Senders eine Exception wirft
+     * und dabei kein Konto anfasst
+     */
+    @Test
+    void testGeldUeberweisenNegativeKontonummer() {
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.geldUeberweisen(-1L, 2L, new Geldbetrag(1000), "Fernseher"));
+
+        verifyNoInteractions(sender, empfaenger);
+    }
+
+    /**
+     * prüft, ob getKontostand den Kontostand des Kontos zurückgibt
+     * @throws KontonummerNotFoundException wenn die Kontonummer nicht existiert
      */
     @Test
     void testGetKontostandErfolgreich() throws KontonummerNotFoundException {
-
-
-        Geldbetrag ergebnis = bank.getKontostand(kontoAkzeptiert1.getKontonummer());
-        Geldbetrag erwartung = new Geldbetrag(5000.00);
-        assertEquals(erwartung, ergebnis);
-
-        // nicht nötig, wie die Bank den Kontostand erhält, ist egal, muss nicht über die unten aufgelistete Methode erfolgen
-        // verify(m1, times(1)).getKontostand();
+        assertEquals(new Geldbetrag(5000.00), bank.getKontostand(1L));
     }
 
-
     /**
-     * prüft, ob die Methode getKontostand das Konto nicht findet
-     * und einen Geldbetrag mit der Summe 0 zurückgibt
+     * prüft, ob getKontostand bei einer unbekannten Kontonummer eine KontonummerNotFoundException wirft
      */
     @Test
-    void testGetKontostandNummerNichtGefunden() throws KontonummerNotFoundException {
+    void testGetKontostandNummerNichtGefunden() {
         assertThrows(KontonummerNotFoundException.class, () -> bank.getKontostand(5L));
     }
 
     /**
-     * prüft, ob die Methode geldUeberweisen bei zu kleiner Kontonummer des Senders eine Exception wirft
+     * prüft, ob getKontostand bei negativer Kontonummer eine IllegalArgumentException wirft
      */
     @Test
-    void testGetKontoStandException() {
-             assertThrows(IllegalArgumentException.class,
-                () -> bank.getKontostand(-1L));
+    void testGetKontostandNegativeKontonummer() {
+        assertThrows(IllegalArgumentException.class, () -> bank.getKontostand(-1L));
     }
-
-    /**
-     * prüft, ob die Methode eine Exception wirft, wenn nicht genug Geld auf dem Senderkonto vorhanden ist
-     */
-    void testGeldUeberweisenExceptionKeinGeld() throws GesperrtException {
-        UeberweisungsfaehigesKonto sender = (UeberweisungsfaehigesKonto)kontoAkzeptiert1;
-        UeberweisungsfaehigesKonto empfaenger = (UeberweisungsfaehigesKonto)kontoAkzeptiert2;
-
-        when(sender.getInhaber()).
-                thenReturn(new Kunde("Anna", "Apfel", "Anderstraße 1", LocalDate.parse("2001-01-01")));
-        when(empfaenger.getInhaber()).
-                thenReturn(new Kunde("Peter", "Pasta", "Primstraße 3", LocalDate.parse("1993-03-03")));
-
-        when(sender.ueberweisungAbsenden(new Geldbetrag(2000), "Apfel", 2L, 100_900_00, "Fernseher"))
-                .thenThrow(IllegalArgumentException.class);
-
-        assertThrows(IllegalArgumentException.class, () ->
-                bank.geldUeberweisen(sender.getKontonummer(), empfaenger.getKontonummer(), new Geldbetrag(1000), "Fernseher"));
-
-        verifyNoInteractions(empfaenger);
-    }
-
-
 }

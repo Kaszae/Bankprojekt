@@ -9,19 +9,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * testet die Methode abheben() der Klasse Sparbuch
+ * inklusive der monatlichen Abhebegrenze von 2000 Euro
+ */
 public class SparbuchTest {
     Sparbuch sparbuch;
     Sparbuch sparbuch2;
     Geldbetrag geldbetrag;
     Kalender kalenderMock;
 
+    /**
+     * legt vor jedem Test zwei Sparbücher mit 4000 und 100 Euro an
+     * sowie einen gemockten Kalender
+     */
     @BeforeEach
     public void setUp() {
         sparbuch = new Sparbuch();
@@ -109,10 +114,7 @@ public class SparbuchTest {
         when(kalenderMock.getHeutigesDatum()).
                 thenReturn(LocalDate.of(2025,12,1));
         assertTrue(sparbuch3.abheben(new Geldbetrag(1000)));
-        /*
-        __________VERIFY__________
 
-         */
         verify(kalenderMock, times(3)).getHeutigesDatum();
     }
 
@@ -134,11 +136,14 @@ public class SparbuchTest {
         );
     }
 
+    /**
+     * prüft, ob eine zweite Abhebung im selben Monat abgelehnt wird,
+     * wenn beide zusammen über 2000 Euro liegen
+     * @throws GesperrtException wenn das Konto gesperrt ist
+     */
     @Test
-    void testBetragUeber2000AbhebenImSelbenMonat() throws GesperrtException {
-        geldbetrag = new Geldbetrag(2000);
-        Geldbetrag gelbetrag2 = new Geldbetrag(2000);
-        sparbuch.abheben(geldbetrag);
-        assertTrue(!(sparbuch.abheben(gelbetrag2)));
+    void testZweiAbhebungenUeber2000ImSelbenMonat() throws GesperrtException {
+        assertTrue(sparbuch.abheben(new Geldbetrag(2000)));
+        assertFalse(sparbuch.abheben(new Geldbetrag(2000)));
     }
 }

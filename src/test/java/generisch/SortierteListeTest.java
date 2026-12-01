@@ -4,11 +4,13 @@ import bankprojekt.basisdaten.*;
 import org.junit.jupiter.api.*;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * testet die Klasse SortierteListe
+ */
 public class SortierteListeTest {
     SortierteListe<Kunde> liste;
 
@@ -22,6 +24,9 @@ public class SortierteListeTest {
     Kunde bob = new Kunde("Bob", "Müller", "hier", LocalDate.parse("1979-05-14"));
     Kunde john = new Kunde("John", "Beerenbaum", "hier", LocalDate.parse("1980-03-15"));
 
+    /**
+     * legt vor jedem Test eine Liste mit sechs Kunden an, die alles zulässt
+     */
     @BeforeEach
     void setUp() {
         liste = new SortierteListe<>(new LaesstAllesZu());
@@ -33,49 +38,48 @@ public class SortierteListeTest {
         liste.add(doro);
     }
 
+    /**
+     * prüft, ob addAll alle neuen Kunden einfügt und die Liste
+     * danach nach Nachname und Vorname sortiert ist
+     */
     @Test
     void testAddAllErfolgreich() {
-        List<Kunde> liste2 = new ArrayList<Kunde>();
+        liste.addAll(List.of(bob, john));
 
-        liste2.add(bob);
-        liste2.add(john);
-
-        liste.addAll(liste2);
-
-        SortierteListe<Kunde> vergleich = new SortierteListe<>(new LaesstAllesZu());
-        vergleich.add(anna);
-        vergleich.add(berta);
-        vergleich.add(chris);
-        vergleich.add(anton);
-        vergleich.add(bert);
-        vergleich.add(doro);
-        vergleich.add(bob);
-        vergleich.add(john);
-
-        // assertIterableEquals(vergleich, liste);
+        List<Kunde> erwartung = List.of(berta, john, bert, doro, anton, anna, bob, chris);
+        for (Kunde kunde : erwartung) {
+            assertSame(kunde, liste.getSpitze());
+        }
+        assertThrows(LeerException.class, () -> liste.getSpitze());
     }
 
+    /**
+     * prüft, ob remove alle Elemente entfernt, die die Probe erfüllen,
+     * auch wenn sie am Anfang der Liste stehen
+     */
     @Test
     void testRemoveErfolgreich() {
-        SortierteListe<String> vergleich = new SortierteListe<>(new LaesstAllesZu());
-        vergleich.add("berta");
-        vergleich.add("chris");
-        vergleich.add("anton");
-        vergleich.add("bert");
-        vergleich.add("doro");
-        vergleich.add("bob");
-        vergleich.add("john");
+        SortierteListe<String> namen = new SortierteListe<>(new LaesstAllesZu());
+        namen.add("Berta");
+        namen.add("Anton");
+        namen.add("Chris");
+        namen.add("Anna");
+        namen.add("Doro");
 
-        /*
-        SortierteListe<String> namen;
-        namen = new SortierteListe<String>(null);
-        while(liste != null) {
-            namen.add(liste.getSpitze().getName());
-        }
+        namen.remove(new FaengtAnMitAProbe());
 
+        assertEquals("Berta", namen.getSpitze());
+        assertEquals("Chris", namen.getSpitze());
+        assertEquals("Doro", namen.getSpitze());
+        assertThrows(LeerException.class, () -> namen.getSpitze());
+    }
 
-        assertEquals(vergleich , namen.remove(new FaengtAnMitAProbe()));
-
-         */
+    /**
+     * prüft, ob remove bei einer leeren Liste eine LeerException wirft
+     */
+    @Test
+    void testRemoveLeereListe() {
+        SortierteListe<String> leer = new SortierteListe<>(new LaesstAllesZu());
+        assertThrows(LeerException.class, () -> leer.remove(new FaengtAnMitAProbe()));
     }
 }

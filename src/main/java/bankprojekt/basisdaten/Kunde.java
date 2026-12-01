@@ -255,9 +255,9 @@ public class Kunde implements Comparable<Kunde>, Serializable {
 
 	@Override
 	public int compareTo(Kunde anderes) {
+		// Vergleich nach Nachname, bei gleichem Nachnamen nach Vorname
 		if (this.nachname.compareTo(anderes.nachname) == 0)
 			return this.vorname.compareTo(anderes.vorname);
-			// Vergleich nach Vorname, falls Nachname nicht übereinstimmt
-		else return this.nachname.compareTo(this.vorname);
+		else return this.nachname.compareTo(anderes.nachname);
 	}
-}
+}

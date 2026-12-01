@@ -14,6 +14,9 @@ public class GirokontoTest {
     Girokonto girokonto;
     Girokonto girokonto2;
 
+    /**
+     * legt vor jedem Test ein neues, leeres Girokonto an
+     */
     @BeforeEach
     public void setUp() {
         girokonto = new Girokonto();

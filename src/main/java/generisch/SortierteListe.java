@@ -146,7 +146,8 @@ public class SortierteListe<T extends Comparable<? super T>> {
 	public  void remove(Probe<? super T> bedingung) throws LeerException {
 		testListeLeer();
 
-		Element vorheriges = new Element(null, anfang);
+		Element kopf = new Element(null, anfang); // Hilfselement vor dem Anfang
+		Element vorheriges = kopf;
 		Element momentanes = anfang;
 
 		while(momentanes != null) {
@@ -154,10 +155,11 @@ public class SortierteListe<T extends Comparable<? super T>> {
 				vorheriges.naechster = momentanes.naechster; // entferne ein Element
 			}
 			else {
-				vorheriges = vorheriges.naechster; // iteriere weiter ohne Entfernung
+				vorheriges = momentanes; // iteriere weiter ohne Entfernung
 			}
 			momentanes = momentanes.naechster;
 		}
+		anfang = kopf.naechster; // falls das erste Element entfernt wurde
 	}
 
 	/**
